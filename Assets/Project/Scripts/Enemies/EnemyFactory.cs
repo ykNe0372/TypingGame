@@ -15,6 +15,9 @@ public class EnemyFactory : MonoBehaviour {
         enemy.SetCombatSystem(_combatSystem);  // アタッチできないのでここで参照を渡す
         enemy.Initialize();
 
+        EnemyHPBar hpBar = obj.GetComponentInChildren<EnemyHPBar>();
+        if (hpBar != null) hpBar.Initialize(enemy);
+
         return enemy;
     }
 }

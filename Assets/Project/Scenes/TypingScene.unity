@@ -1731,7 +1731,7 @@ MonoBehaviour:
   _areaCount: 10
   _minNodesPerArea: 2
   _maxNodesPerArea: 3
-  _battleRate: 0
+  _battleRate: 100
   _itemShopRate: 0
   _relicShopRate: 0
   _happeningRate: 0
