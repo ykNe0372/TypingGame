@@ -28,7 +28,7 @@ public class PlayerStatusUI : MonoBehaviour {
         UpdateElement(_player.CurrentElement);
     }
 
-    private void Oestroy() {
+    private void OnDestroy() {
         _player.OnHPChanged -= UpdateHP;
         _player.OnMPChanged -= UpdateMP;
         _player.OnElementChanged -= UpdateElement;      
