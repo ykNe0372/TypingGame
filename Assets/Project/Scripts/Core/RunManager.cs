@@ -20,6 +20,8 @@ public class RunManager : MonoBehaviour {
     [SerializeField] private MapGenerator _mapGenerator;
     [Header("マップ選択UI")]
     [SerializeField] private DestinationSelectionUI _destinationSelectionUI;
+    [Header("遷移演出")]
+    [SerializeField] private Sprite _startBannerSprite;
     [Header("ゲームクリア")]
     [SerializeField] private bool _gameClearEnabled = true;
     [SerializeField, Min(1)] private int _finalHierarchy = 3;
@@ -146,7 +148,7 @@ public class RunManager : MonoBehaviour {
         List<BattleModifierBase> modifiers = new();
         if (node.BattleModifiers != null) 
             foreach (var modifier in node.BattleModifiers) modifiers.Add(modifier);
-        SceneTransition.FadeInAndShowStart(() => {
+        SceneTransition.FadeInAndShowStart(_startBannerSprite, () => {
             _isChangingMap = false;
             GameStateManager.Instance.ChangeState(GameState.Battle);
             _combatSystem.SetBattleModifiers(modifiers);
@@ -176,7 +178,7 @@ public class RunManager : MonoBehaviour {
     private void StartBossBattle(MapNode node) {
         Debug.Log("Start Boss Battle");
         List<Character> boss = CreateEnemies(node);
-        SceneTransition.FadeInAndShowStart(() => {
+        SceneTransition.FadeInAndShowStart(_startBannerSprite, () => {
             _isChangingMap = false;
             GameStateManager.Instance.ChangeState(GameState.Battle);
             _bossAreaSystem.EnterBossArea(_player, boss);

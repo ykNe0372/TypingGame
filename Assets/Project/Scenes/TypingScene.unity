@@ -1600,6 +1600,7 @@ MonoBehaviour:
   _rewardSelectionUI: {fileID: 957821961}
   _mapGenerator: {fileID: 378634484}
   _destinationSelectionUI: {fileID: 856494602}
+  _startBannerSprite: {fileID: 21300000, guid: 4e6aef497a5424f5cb69e18d47883e81, type: 3}
   _gameClearEnabled: 1
   _finalHierarchy: 3
   _gameClearPanel: {fileID: 452163507}

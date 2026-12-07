@@ -1,14 +1,13 @@
 using System;
 using DG.Tweening;
-using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class SceneTransition : MonoBehaviour {
-    private const float FadeOutDuration = 0.5f;
+    private const float FadeOutDuration = 0.8f;
     private const float FadeInDuration = 0.5f;
-    private const float StartSlideDuration = 0.35f;
+    private const float StartSlideDuration = 0.5f;
     private const float StartPauseDuration = 0.15f;
 
     private static SceneTransition _instance;
@@ -66,9 +65,14 @@ public class SceneTransition : MonoBehaviour {
             });
     }
 
-    public static void FadeInAndShowStart(Action onStart) {
+    public static void FadeInAndShowStart(Sprite startBannerSprite, Action onStart) {
         SceneTransition transition = GetOrCreate();
         IsBattleInputEnabled = false;
+        if (startBannerSprite == null) {
+            Debug.LogError("The START banner sprite is not assigned.");
+        } else {
+            transition._startBanner.GetComponent<Image>().sprite = startBannerSprite;
+        }
         transition._startBanner.SetActive(false);
         transition._fadeGroup.DOKill();
         transition._fadeGroup.alpha = 1;
@@ -126,27 +130,11 @@ public class SceneTransition : MonoBehaviour {
         _startBannerTransform = _startBanner.GetComponent<RectTransform>();
         _startBannerTransform.anchorMin = new Vector2(0.5f, 0.5f);
         _startBannerTransform.anchorMax = new Vector2(0.5f, 0.5f);
-        _startBannerTransform.sizeDelta = new Vector2(500, 160);
+        _startBannerTransform.sizeDelta = new Vector2(1070, 377);
 
         Image bannerImage = _startBanner.GetComponent<Image>();
         bannerImage.color = Color.white;
         bannerImage.raycastTarget = false;
-
-        GameObject labelObject = new("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
-        labelObject.transform.SetParent(_startBanner.transform, false);
-        RectTransform labelTransform = labelObject.GetComponent<RectTransform>();
-        labelTransform.anchorMin = Vector2.zero;
-        labelTransform.anchorMax = Vector2.one;
-        labelTransform.offsetMin = Vector2.zero;
-        labelTransform.offsetMax = Vector2.zero;
-
-        TextMeshProUGUI label = labelObject.GetComponent<TextMeshProUGUI>();
-        label.text = "START";
-        label.font = TMP_Settings.defaultFontAsset;
-        label.fontSize = 88;
-        label.alignment = TextAlignmentOptions.Center;
-        label.color = Color.black;
-        label.raycastTarget = false;
         _startBanner.SetActive(false);
     }
 
@@ -157,7 +145,7 @@ public class SceneTransition : MonoBehaviour {
         _startBanner.SetActive(true);
 
         Sequence sequence = DOTween.Sequence().SetUpdate(true);
-        sequence.Append(_startBannerTransform.DOAnchorPosX(0, StartSlideDuration).SetEase(Ease.OutCubic));
+        sequence.Append(_startBannerTransform.DOAnchorPosX(0, StartSlideDuration).SetEase(Ease.OutQuint));
         sequence.AppendInterval(StartPauseDuration);
         sequence.Append(_startBannerTransform.DOAnchorPosX(halfScreenWidth + halfBannerWidth, StartSlideDuration)
             .SetEase(Ease.InCubic));
