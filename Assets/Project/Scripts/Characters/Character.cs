@@ -12,8 +12,14 @@ public class Character : MonoBehaviour {
     [SerializeField] private List<BonusAttackData> _bonusAttacks;
     [SerializeField] private List<SpecialAttackData> _specialAttacks;
     [SerializeField] private ElementType _currentElement = ElementType.None;
+    [SerializeField] private Sprite _burnStatusSprite;
+    [SerializeField] private Sprite _freezeStatusSprite;
+    [SerializeField] private Sprite _shockStatusSprite;
+    [SerializeField, Range(0f, 1f)] private float _statusOverlayOpacity = 0.35f;
 
     private StatusManager _statusManager;
+    private SpriteRenderer _characterSpriteRenderer;
+    private readonly Dictionary<StatusEffectType, SpriteRenderer> _statusOverlayRenderers = new();
     private readonly ItemInventory _itemInventory = new();
     private readonly SubItemInventory _subInventory = new();
     private readonly List<RelicEffect> _relicEffects = new();        // レリック効果
@@ -68,6 +74,7 @@ public class Character : MonoBehaviour {
 
     private void Awake() {
         _statusManager = new StatusManager(this);
+        InitializeStatusEffectVisuals();
 
         foreach (var item in _startItems) AddItem(item);  // 初期アイテム（多分デバッグのみ）
         
@@ -81,6 +88,50 @@ public class Character : MonoBehaviour {
         else _regenTimer = 0f;
 
         UpdateStatusEffects();
+        UpdateStatusEffectVisuals();
+    }
+
+    private void InitializeStatusEffectVisuals() {
+        _characterSpriteRenderer = GetComponent<SpriteRenderer>();
+        if (_characterSpriteRenderer == null || _characterSpriteRenderer.sprite == null) return;
+
+        CreateStatusOverlay(StatusEffectType.Burn, _burnStatusSprite);
+        CreateStatusOverlay(StatusEffectType.Freeze, _freezeStatusSprite);
+        CreateStatusOverlay(StatusEffectType.Shock, _shockStatusSprite);
+    }
+
+    private void CreateStatusOverlay(StatusEffectType type, Sprite sprite) {
+        if (sprite == null) {
+            Debug.LogWarning($"{name} is missing the {type} status overlay sprite.", this);
+            return;
+        }
+
+        var overlayObject = new GameObject($"{type} Status Overlay");
+        overlayObject.transform.SetParent(transform, false);
+
+        var overlayRenderer = overlayObject.AddComponent<SpriteRenderer>();
+        overlayRenderer.sprite = sprite;
+        overlayRenderer.sortingLayerID = _characterSpriteRenderer.sortingLayerID;
+        overlayRenderer.sortingOrder = _characterSpriteRenderer.sortingOrder + 1;
+        overlayRenderer.color = new Color(1f, 1f, 1f, Mathf.Clamp01(_statusOverlayOpacity));
+        overlayRenderer.enabled = false;
+
+        Vector3 overlayScale = new(
+            _characterSpriteRenderer.sprite.bounds.size.x / sprite.bounds.size.x,
+            _characterSpriteRenderer.sprite.bounds.size.y / sprite.bounds.size.y,
+            1f
+        );
+        overlayObject.transform.localScale = overlayScale;
+        overlayObject.transform.localPosition =
+            _characterSpriteRenderer.sprite.bounds.center - Vector3.Scale(sprite.bounds.center, overlayScale);
+
+        _statusOverlayRenderers.Add(type, overlayRenderer);
+    }
+
+    private void UpdateStatusEffectVisuals() {
+        foreach (var overlay in _statusOverlayRenderers) {
+            overlay.Value.enabled = _statusManager.Get(overlay.Key) != null;
+        }
     }
 
     public void Initialize() {
@@ -490,22 +541,15 @@ public class Character : MonoBehaviour {
     }
 
     private void UpdateStatusEffects() {
-        for (int i=_statusManager.Effects.Count-1; i>=0; --i) {
-            var effect = _statusManager.Effects[i];
-            effect.Data.behaviour.OnUpdate(this, effect, Time.deltaTime); // 挙動を更新
-            effect.RemainingTime -= Time.deltaTime;
-
-            // 終了処理
-            if (effect.RemainingTime <= 0f) {
-                effect.Data.behaviour.OnRemove(this, effect);
-                _statusManager.Effects.RemoveAt(i);
-            }
-        }
+        _statusManager.Update(Time.deltaTime);
     }
 
     public bool TryApplyStatus(Character attacker, StatusEffectData data) {
         bool applied = _statusManager.TryApply(attacker, data);
-        if (applied) OnStatusEffectApplied?.Invoke(data.type);
+        if (applied) {
+            UpdateStatusEffectVisuals();
+            OnStatusEffectApplied?.Invoke(data.type);
+        }
         return applied;
     }
 
