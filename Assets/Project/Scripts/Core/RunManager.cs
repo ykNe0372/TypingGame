@@ -29,6 +29,8 @@ public class RunManager : MonoBehaviour {
     private MapData _nextHierarchyMap;
     private MapSelectionMode _selectionMode;
     private bool _isSubscribedRunEvents;
+    private MapType? _currentMapType;
+    private bool _isChangingMap;
 
     public static RunManager Instance;
 
@@ -93,6 +95,28 @@ public class RunManager : MonoBehaviour {
     }
 
     public void EnterNode(MapNode node) {
+        if (node == null || _isChangingMap) return;
+
+        bool transitionThroughFade = _currentMapType.HasValue &&
+            (IsBattleArea(_currentMapType.Value) || IsBattleArea(node.Type));
+        _currentMapType = node.Type;
+
+        if (!transitionThroughFade) {
+            EnterNodeImmediately(node);
+            return;
+        }
+
+        _isChangingMap = true;
+        SceneTransition.FadeOut(() => {
+            EnterNodeImmediately(node);
+            if (!IsBattleArea(node.Type)) {
+                SceneTransition.RevealImmediately();
+                _isChangingMap = false;
+            }
+        });
+    }
+
+    private void EnterNodeImmediately(MapNode node) {
         Navigator.MoveTo(node);
         Debug.Log($"Enter Node: {node}");
 
@@ -117,16 +141,18 @@ public class RunManager : MonoBehaviour {
 
     private void StartBattle(MapNode node) {
         Debug.Log("Start Battle");
-        GameStateManager.Instance.ChangeState(GameState.Battle);
         List<Character> enemies = CreateEnemies(node);
 
         List<BattleModifierBase> modifiers = new();
         if (node.BattleModifiers != null) 
             foreach (var modifier in node.BattleModifiers) modifiers.Add(modifier);
-        _combatSystem.SetBattleModifiers(modifiers);
-        Debug.Log($"[Happening] {node.IsHappening}");
-
-        _combatSystem.BeginBattle(_player, enemies, BattleType.Normal);
+        SceneTransition.FadeInAndShowStart(() => {
+            _isChangingMap = false;
+            GameStateManager.Instance.ChangeState(GameState.Battle);
+            _combatSystem.SetBattleModifiers(modifiers);
+            Debug.Log($"[Happening] {node.IsHappening}");
+            _combatSystem.BeginBattle(_player, enemies, BattleType.Normal);
+        });
     }
 
     private void OpenShop() {
@@ -149,10 +175,12 @@ public class RunManager : MonoBehaviour {
 
     private void StartBossBattle(MapNode node) {
         Debug.Log("Start Boss Battle");
-        GameStateManager.Instance.ChangeState(GameState.Battle);
         List<Character> boss = CreateEnemies(node);
-
-        _bossAreaSystem.EnterBossArea(_player, boss);
+        SceneTransition.FadeInAndShowStart(() => {
+            _isChangingMap = false;
+            GameStateManager.Instance.ChangeState(GameState.Battle);
+            _bossAreaSystem.EnterBossArea(_player, boss);
+        });
     }
 
     private List<Character> CreateEnemies(MapNode node) {
@@ -327,30 +355,17 @@ public class RunManager : MonoBehaviour {
         _destinationSelectionUI.Show(GetCurrentSelectableNodes());
     }
 
+    private static bool IsBattleArea(MapType type) {
+        return type == MapType.Battle || type == MapType.Boss;
+    }
+
     // ▭▬▭▬▭▬▭▬▭▬▭▬▭▬▭▬▭▬▭  DEBUG MODE  ▭▬▭▬▭▬▭▬▭▬▭▬▭▬▭▬▭▬▭
 
     public void Debug_MoveTo(MapType type) {
         MapNode node = new() {
             Type = type
         };
-
-        switch(type) {
-            case MapType.Battle:
-                StartBattle(node);
-                break;
-            case MapType.ItemShop:
-                OpenShop();
-                break;
-            case MapType.RelicShop:
-                OpenRelicShop();
-                break;
-            case MapType.Rest:
-                OpenRest();
-                break;
-            case MapType.Boss:
-                StartBossBattle(node);
-                break;
-        }
+        EnterNode(node);
     }
 
     public void Debug_CompleteBattle() {

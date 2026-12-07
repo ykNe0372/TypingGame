@@ -129,7 +129,7 @@ public class TitleManager : MonoBehaviour {
         }
 
         _isLoading = true;
-        SceneManager.LoadScene(sceneName);
+        SceneTransition.FadeOutAndLoad(sceneName);
     }
 
     public void QuitGame() {

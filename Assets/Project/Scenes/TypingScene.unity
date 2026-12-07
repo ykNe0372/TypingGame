@@ -1806,9 +1806,9 @@ MonoBehaviour:
   _areaCount: 10
   _minNodesPerArea: 2
   _maxNodesPerArea: 3
-  _battleRate: 0
-  _itemShopRate: 50
-  _relicShopRate: 50
+  _battleRate: 60
+  _itemShopRate: 20
+  _relicShopRate: 10
   _happeningRate: 0
   _allBattleModifiers:
   - {fileID: 11400000, guid: 85b20d0d28adf4b43b620366e8aa46a0, type: 2}

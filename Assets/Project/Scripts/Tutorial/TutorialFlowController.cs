@@ -56,6 +56,7 @@ public class TutorialFlowController : MonoBehaviour {
         SetStep(TutorialStep.TypingAttack);
         if (GameStateManager.Instance != null) GameStateManager.Instance.ChangeState(GameState.Battle);
         _combatSystem.BeginBattle(_player, new List<Character> { _enemy.Character }, BattleType.Normal);
+        SceneTransition.FadeIn();
     }
 
     private void OnDisable() {
@@ -204,7 +205,7 @@ public class TutorialFlowController : MonoBehaviour {
         }
 
         _isLoading = true;
-        SceneManager.LoadScene(SceneNames.Typing);
+        SceneTransition.FadeOutAndLoad(SceneNames.Typing);
     }
 
     private void SetStep(TutorialStep step) {
@@ -218,7 +219,7 @@ public class TutorialFlowController : MonoBehaviour {
             TutorialStep.UseSpecial => "100字打つ毎に、必殺技が1段階溜まります（最大3段階）。\nEnterキーで必殺技を発動してみましょう。",
             TutorialStep.DefeatEnemy => "基本操作は以上です。\nそれでは、敵を倒してみましょう。",
             TutorialStep.ChooseReward => "戦闘後は強化アイテムを1つ貰えます。(矢印:移動 Space:選択)",
-            TutorialStep.Complete => "チュートリアル完了！\nSTART と入力してタイトルに戻ります。",
+            TutorialStep.Complete => "チュートリアル完了！\nSTART と入力してゲームを開始します。",
             _ => string.Empty
         };
     }
