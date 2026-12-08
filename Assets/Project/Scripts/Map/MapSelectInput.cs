@@ -6,7 +6,7 @@ using System.Collections.Generic;
 public class MapSelectInput : MonoBehaviour {
     private MapNavigator _navigator;
 
-    private void Awake() {
+    private void Start() {
         _navigator = RunManager.Instance.Navigator;
     }
 
