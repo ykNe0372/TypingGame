@@ -17,3 +17,4 @@ MonoBehaviour:
     informationDisplayTime: 0
     fontSizeScale: 1
     textColor: {r: 1, g: 1, b: 1, a: 1}
+    playerCharacterOffsetY: 0

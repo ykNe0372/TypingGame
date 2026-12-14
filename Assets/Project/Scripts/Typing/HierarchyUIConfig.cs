@@ -10,6 +10,8 @@ public class HierarchyUISetting {
     [Min(0.1f), Tooltip("UI1の文字サイズを基準にした倍率")]
     public float fontSizeScale = 1f;
     public Color textColor = Color.white;
+    [Tooltip("キャラクターの基準ローカル座標からのY方向オフセット")]
+    public float playerCharacterOffsetY = 0f;
 }
 
 [CreateAssetMenu(menuName = "TypingGame/UI/Hierarchy UI Config", fileName = "HierarchyUIConfig")]

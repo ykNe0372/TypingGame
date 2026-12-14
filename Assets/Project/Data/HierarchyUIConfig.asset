@@ -17,11 +17,14 @@ MonoBehaviour:
     informationDisplayTime: 2
     fontSizeScale: 1
     textColor: {r: 1, g: 1, b: 1, a: 1}
+    playerCharacterOffsetY: 0
   - hierarchyNumber: 2
     informationDisplayTime: 0
     fontSizeScale: 1.25
     textColor: {r: 1, g: 1, b: 1, a: 1}
+    playerCharacterOffsetY: 0
   - hierarchyNumber: 3
     informationDisplayTime: 0
     fontSizeScale: 1
     textColor: {r: 1, g: 0.75, b: 0.2, a: 1}
+    playerCharacterOffsetY: 0

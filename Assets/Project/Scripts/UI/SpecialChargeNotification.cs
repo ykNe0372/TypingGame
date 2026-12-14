@@ -11,6 +11,7 @@ public class SpecialChargeNotification : MonoBehaviour {
 
     private Coroutine _showRoutine;
     private float _baseFontSize;
+    private float _baseDisplayDuration;
     private float _hierarchyDisplayDuration;
     private Vector3 _baseScale;
     private Color _baseColor;
@@ -19,13 +20,16 @@ public class SpecialChargeNotification : MonoBehaviour {
         _baseFontSize = _notification != null ? _notification.fontSize : 0f;
         _baseScale = _notification != null ? _notification.rectTransform.localScale : Vector3.one;
         _baseColor = _notification != null ? _notification.color : Color.white;
+        _baseDisplayDuration = _displayDuration;
         _notification.enabled = false;
     }
 
     public void ApplyHierarchyUI(HierarchyUISetting setting) {
         if (setting == null) return;
 
-        _hierarchyDisplayDuration = Mathf.Max(0.01f, setting.informationDisplayTime);
+        _hierarchyDisplayDuration = setting.informationDisplayTime > 0f
+            ? setting.informationDisplayTime
+            : _baseDisplayDuration;
         float scale = Mathf.Max(0.1f, setting.fontSizeScale);
 
         if (_notification != null) {

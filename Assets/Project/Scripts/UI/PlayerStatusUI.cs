@@ -33,7 +33,9 @@ public class PlayerStatusUI : MonoBehaviour {
     }
 
     public void ApplyHierarchyUI(HierarchyUISetting setting) {
-        if (setting == null || _elementIcon == null) return;
+        if (setting == null) return;
+
+        if (_elementIcon == null) return;
 
         float scale = Mathf.Max(0.1f, setting.fontSizeScale);
         _elementIcon.rectTransform.localScale = _baseElementScale * scale;

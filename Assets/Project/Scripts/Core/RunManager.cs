@@ -7,6 +7,7 @@ public class RunManager : MonoBehaviour {
     [Header("敵データ")]
     [SerializeField] private EnemyDataBase _enemyDataBase;
     [SerializeField] private EnemyFactory _enemyFactory;
+    [SerializeField] private Transform _enemyRoot;
     [Header("エリア処理")]
     [SerializeField] private CombatSystem _combatSystem;
     [SerializeField] private ItemShopSystem _itemShopSystem;
@@ -35,6 +36,8 @@ public class RunManager : MonoBehaviour {
     private bool _isSubscribedRunEvents;
     private MapType? _currentMapType;
     private bool _isChangingMap;
+    private Vector3 _baseEnemyRootWorldPosition;
+    private Vector3 _basePlayerWorldPosition;
 
     public static RunManager Instance;
 
@@ -59,6 +62,9 @@ public class RunManager : MonoBehaviour {
     private void Awake() {
         if (Instance == null) Instance = this;
         else Destroy(gameObject);
+
+        _basePlayerWorldPosition = _player != null ? _player.transform.position : Vector3.zero;
+        _baseEnemyRootWorldPosition = _enemyRoot != null ? _enemyRoot.position : Vector3.zero;
     }
 
     private bool _isSubscribedState;
@@ -278,7 +284,6 @@ public class RunManager : MonoBehaviour {
             Debug.LogWarning($"Hierarchy UI setting missing for hierarchy {_currentHierarchy}.", this);
             return;
         }
-
         DamagePopupManager[] damagePopupManagers =
             FindObjectsByType<DamagePopupManager>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         foreach (DamagePopupManager manager in damagePopupManagers) manager.ApplyHierarchyUI(setting);
@@ -291,9 +296,21 @@ public class RunManager : MonoBehaviour {
             FindObjectsByType<PlayerStatusUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         foreach (PlayerStatusUI statusUI in statusUIs) statusUI.ApplyHierarchyUI(setting);
 
+        if (_player != null) {
+            Vector3 playerPosition = _player.transform.position;
+            playerPosition.y = _basePlayerWorldPosition.y + setting.playerCharacterOffsetY;
+            _player.transform.position = playerPosition;
+        }
+
         DestinationSelectionUI[] destinationUIs =
             FindObjectsByType<DestinationSelectionUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         foreach (DestinationSelectionUI destinationUI in destinationUIs) destinationUI.ApplyHierarchyUI(setting);
+
+        if (_enemyRoot != null) {
+            Vector3 enemyRootPosition = _enemyRoot.position;
+            enemyRootPosition.y = _baseEnemyRootWorldPosition.y + setting.playerCharacterOffsetY;
+            _enemyRoot.position = enemyRootPosition;
+        }
     }
 
     public IReadOnlyList<MapNode> GetCurrentSelectableNodes() {
