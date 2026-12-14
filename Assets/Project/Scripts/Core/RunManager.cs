@@ -26,6 +26,8 @@ public class RunManager : MonoBehaviour {
     [SerializeField] private bool _gameClearEnabled = true;
     [SerializeField, Min(1)] private int _finalHierarchy = 3;
     [SerializeField] private GameObject _gameClearPanel;
+    [Header("階層UI設定")]
+    [SerializeField] private HierarchyUIConfig _hierarchyUIConfig;
 
     private int _currentHierarchy = 1;    // ボス撃破までは「階層」とする
     private MapData _nextHierarchyMap;
@@ -43,6 +45,7 @@ public class RunManager : MonoBehaviour {
     public MapSelectionMode SelectionMode => _selectionMode;
 
     private void Start() {
+        ApplyHierarchyUI();
         _combatSystem.OnBattleVictory += HandleBattleVictory;
         _combatSystem.OnBattleDefeat += HandleBattleDefeat;
         _rewardSystem.OnRewardFinished += HandleRewardClosed;
@@ -262,8 +265,35 @@ public class RunManager : MonoBehaviour {
         ++_currentHierarchy;
         _nextHierarchyMap = _mapGenerator.Generate(_currentHierarchy);
         _selectionMode = MapSelectionMode.NextHierarchy;
+        ApplyHierarchyUI();
 
         Debug.Log($"Hierarchy {_currentHierarchy} Generated");
+    }
+
+    private void ApplyHierarchyUI() {
+        if (_hierarchyUIConfig == null) return;
+
+        HierarchyUISetting setting = _hierarchyUIConfig.GetSetting(_currentHierarchy);
+        if (setting == null) {
+            Debug.LogWarning($"Hierarchy UI setting missing for hierarchy {_currentHierarchy}.", this);
+            return;
+        }
+
+        DamagePopupManager[] damagePopupManagers =
+            FindObjectsByType<DamagePopupManager>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (DamagePopupManager manager in damagePopupManagers) manager.ApplyHierarchyUI(setting);
+
+        SpecialChargeNotification[] specialNotifications =
+            FindObjectsByType<SpecialChargeNotification>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (SpecialChargeNotification notification in specialNotifications) notification.ApplyHierarchyUI(setting);
+
+        PlayerStatusUI[] statusUIs =
+            FindObjectsByType<PlayerStatusUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (PlayerStatusUI statusUI in statusUIs) statusUI.ApplyHierarchyUI(setting);
+
+        DestinationSelectionUI[] destinationUIs =
+            FindObjectsByType<DestinationSelectionUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (DestinationSelectionUI destinationUI in destinationUIs) destinationUI.ApplyHierarchyUI(setting);
     }
 
     public IReadOnlyList<MapNode> GetCurrentSelectableNodes() {

@@ -18,6 +18,11 @@ public class DamagePopupManager : MonoBehaviour {
     };
 
     private int _nextOffsetIndex;
+    private HierarchyUISetting _hierarchyUISetting;
+
+    public void ApplyHierarchyUI(HierarchyUISetting setting) {
+        _hierarchyUISetting = setting;
+    }
 
     public void Show(DamageContext ctx) {
         int damage = Mathf.FloorToInt(Mathf.Max(0f, ctx.FinalDamage));
@@ -30,6 +35,7 @@ public class DamagePopupManager : MonoBehaviour {
 
     private void Show(Character target, string text) {
         DamagePopup popup = Instantiate(_popupPrefab, _canvas.transform);
+        popup.ApplyHierarchyUI(_hierarchyUISetting);
         popup.Initialize(text);
 
         int offsetIndex = _nextOffsetIndex++ % _popupOffsets.Length;

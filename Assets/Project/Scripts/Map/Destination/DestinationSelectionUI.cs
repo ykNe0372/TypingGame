@@ -7,6 +7,15 @@ public class DestinationSelectionUI : MonoBehaviour {
     [SerializeField] private Transform _optionRoot;
 
     private readonly List<DestinationOption> _options = new();
+    private HierarchyUISetting _hierarchyUISetting;
+
+    public void ApplyHierarchyUI(HierarchyUISetting setting) {
+        _hierarchyUISetting = setting;
+
+        foreach (DestinationOption option in _options) {
+            if (option != null) option.ApplyHierarchyUI(setting);
+        }
+    }
 
     // 選択可能なノード一覧を受け取り、行き先候補を表示する
     public void Show(IReadOnlyList<MapNode> nodes) {
@@ -23,6 +32,7 @@ public class DestinationSelectionUI : MonoBehaviour {
 
             string displayName = GetDisplayName(nodes[i].Type);
             option.Initialize(i + 1, displayName);
+            option.ApplyHierarchyUI(_hierarchyUISetting);
             _options.Add(option);
         }
     }

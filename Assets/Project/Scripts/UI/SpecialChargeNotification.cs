@@ -10,9 +10,30 @@ public class SpecialChargeNotification : MonoBehaviour {
     [SerializeField] private float _popDuration = 0.2f;
 
     private Coroutine _showRoutine;
+    private float _baseFontSize;
+    private float _hierarchyDisplayDuration;
+    private Vector3 _baseScale;
+    private Color _baseColor;
 
     private void Awake() {
+        _baseFontSize = _notification != null ? _notification.fontSize : 0f;
+        _baseScale = _notification != null ? _notification.rectTransform.localScale : Vector3.one;
+        _baseColor = _notification != null ? _notification.color : Color.white;
         _notification.enabled = false;
+    }
+
+    public void ApplyHierarchyUI(HierarchyUISetting setting) {
+        if (setting == null) return;
+
+        _hierarchyDisplayDuration = Mathf.Max(0.01f, setting.informationDisplayTime);
+        float scale = Mathf.Max(0.1f, setting.fontSizeScale);
+
+        if (_notification != null) {
+            _notification.fontSize = _baseFontSize * scale;
+            _notification.color = setting.textColor;
+            _notification.rectTransform.localScale = _baseScale * scale;
+            _baseColor = setting.textColor;
+        }
     }
 
     private void OnEnable() {
@@ -39,10 +60,12 @@ public class SpecialChargeNotification : MonoBehaviour {
         _notification.text = $"必殺技 Lv.{level}\nチャージ完了！";
         _notification.enabled = true;
 
-        Color baseColor = _notification.color;
+        Color baseColor = _baseColor;
         RectTransform rect = _notification.rectTransform;
         Vector3 baseScale = rect.localScale;
-        float duration = Mathf.Max(0.01f, _displayDuration);
+        float duration = _hierarchyDisplayDuration > 0f
+            ? _hierarchyDisplayDuration
+            : Mathf.Max(0.01f, _displayDuration);
         float fadeDuration = Mathf.Clamp(_fadeDuration, 0f, duration);
         float popDuration = Mathf.Max(0.01f, _popDuration);
         float elapsed = 0f;

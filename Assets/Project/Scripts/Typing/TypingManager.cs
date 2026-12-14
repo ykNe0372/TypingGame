@@ -25,7 +25,7 @@ public partial class TypingManager : MonoBehaviour {
     [SerializeField] private TextMeshProUGUI textJapanese;
     [SerializeField] private TextMeshProUGUI textRuby;
     [SerializeField] private TextMeshProUGUI textRoman;
-    [SerializeField] private TextMeshProUGUI textNext;
+    // [SerializeField] private TextMeshProUGUI textNext;
     [SerializeField] private int _minLength = 1;
     [SerializeField] private int _maxLength = 15;
 
@@ -55,6 +55,7 @@ public partial class TypingManager : MonoBehaviour {
 
     private void Awake() {
         _inputManager = FindFirstObjectByType<InputManager>();  // Start() よりも前に取る
+        // if (textNext != null) textNext.gameObject.SetActive(visible);
     }
 
     private void OnEnable() {
@@ -200,7 +201,7 @@ public partial class TypingManager : MonoBehaviour {
         _nextQuestionIndex = nextIndex;
 
         // nextText に次の問題文を格納
-        textNext.text = _filteredQuestions[_nextQuestionIndex].display;  // インデックスは絞り込み後のリストのもの
+        // textNext.text = _filteredQuestions[_nextQuestionIndex].display;  // インデックスは絞り込み後のリストのもの
     }
 
     private void ApplyText() {
@@ -229,7 +230,7 @@ public partial class TypingManager : MonoBehaviour {
         textJapanese.text = displayText;
         textRuby.text = readingText;
         textRoman.text = $"<style=typed>{command[..progress]}</style><style=untyped>{command[progress..]}</style>";
-        textNext.text = string.Empty;
+        // textNext.text = string.Empty;
     }
 
     private void OnSpecialInput() {
